@@ -27,6 +27,7 @@ html{
     height: 60px;
     border-radius: 50%;
     margin: 0;
+    border: 2px solid black;
 }
 
 .headings {
@@ -58,6 +59,11 @@ html{
 .postinside img {
     max-width: 100%;
     height: auto;
+}
+
+.skeleton-card .postinside {
+    border: none !important;
+    box-shadow: none !important;
 }
 
 .likesdiv{
@@ -120,6 +126,10 @@ html{
     z-index: 2;
 }
 
+.commentno{
+    margin-top: 150px;
+}
+
 
 .commentdivhead{
     display: flex;
@@ -154,7 +164,6 @@ html{
     width: 500px;
     z-index: 1000;
     padding: 10px;
-
 }
 
 .commentbox {
@@ -169,7 +178,11 @@ html{
     box-sizing: border-box;
     flex-shrink: 0;
 }
-
+ 
+.skeleton-card .commentbox {
+    border: none !important;
+    box-shadow: none !important;
+}
 
 .commentspanel {
     flex: 1;
@@ -217,18 +230,6 @@ html{
     display: none;
 }
 
-
-@media (max-width: 600px) {
-    .commentsouter {
-        top: auto;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        width: 100%;
-        height: 80vh;
-    }
-}
-
 .skeleton-card {
     border: none !important;
     outline: none !important;
@@ -258,6 +259,7 @@ html{
     flex-shrink: 0;
     box-sizing: border-box;
 }
+
 .skeleton-actions {
     display: flex;
     align-items: center;
@@ -288,6 +290,7 @@ html{
     height: 100%;
     object-fit: contain;
 }
+
 .image-error {
     padding: 20px;
     text-align: center;
@@ -301,39 +304,10 @@ html{
     background: transparent;
 }
 
-
 .repliesbox{
     height: 300px;
     padding-left: 10px;
     padding-right: 10px;
-}
-
-.disscussionbox{
-    border: 2px solid black;
-    height: 120px;
-    border-radius: 10px;
-    padding-bottom: 20px;
-    padding-left: 10px;
-    padding-right: 10px;
-}
-
-.disscussusername{
-    padding-top: 10px;
-}
-
-
-.disscusslikes{
-    height: 35px;
-    padding-right: 5px;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 10px;
-}
-
-.disscusslikes p{
-    padding-top: 20px;
-    font-size: 20px;
 }
 
 #Commentsprofile{
@@ -341,4 +315,278 @@ html{
     width: 50px;
     border:2px solid black;
     border-radius: 50%;
+}
+
+#repliesprofile{
+    height:50px;
+    width: 50px;
+    border:2px solid black;
+    border-radius: 50%;
+}
+
+.dialog{
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+#closecmt{
+    margin-top: 20px;
+    cursor: pointer;
+}
+
+.overlay{
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(16, 15, 15, 0.474);
+    z-index: 9999;
+}
+
+.overlay-content {
+    border: 2px solid green;
+    width: 100%;
+    height: 100%;
+    padding: 25px;
+    border-radius: 12px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+}
+
+
+#replyheader{ 
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    align-items: flex-start;
+    justify-content: space-between;
+    color: white;
+    padding: 0px 40px 0px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+}
+
+#closedisscussion{
+    margin-top: 7px;
+}
+
+.discussionbox{
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+}
+
+.sendreply input{
+   margin-top: 20px;
+   width: 100%;
+   height: 100%;
+   min-height: 0;
+   max-height: 45px;
+   min-width: 0;
+   max-width: 600px;
+   border: 2px solid black;
+   border-radius: 20px;
+   padding: 20px;
+   font-size: 20px;
+   outline: none;
+   margin-left: 60px;
+}
+
+.sendreply{
+    height: 80px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: row;
+    margin-top: 20px;
+    gap: 10px;
+}
+
+#replyfly{
+    margin-top: 20px;
+}
+
+#replypicture{
+    margin-top: 20px;
+}
+
+.replyouter {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding-top: 20px;
+    box-sizing: border-box;
+}
+
+.replybox{
+    width: 100%;
+    max-width: 500px;
+    padding: 10px;
+    border-radius: 10px;
+}
+
+.replycontent{
+    border: 2px solid black;
+    width: 100%;
+    max-width: 500px;
+    padding: 10px;
+    border-radius: 10px;
+    color: white;
+}
+
+.replylikes{
+    margin-top: 4px;
+    margin-right: 5px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    font-size: 25px
+}
+
+.replylikes p{
+   color:black;
+}
+
+.nameselector{
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    flex-direction: column;
+    z-index:10;
+    background-color: rgba(0, 0, 0, 0.482);
+    color: white;
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+}
+
+.nametypebox{
+    box-sizing: border-box;
+    border: 2px solid white;
+    border-radius: 20px;
+    color: white;
+    padding: 10px;
+    flex-shrink: 0;
+}
+
+#Postbtn{
+    width: 30%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+}
+
+#Postbtn button{
+    border-radius: 20px;
+    font-size: 15px;
+    cursor: pointer;
+    border: 2px solid black;
+}
+
+.labels input{
+    cursor: pointer;
+}
+
+.replynameselector{
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    flex-direction: column;
+    z-index:10;
+    background-color: rgba(0, 0, 0, 0.482);
+    color: white;
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+}
+
+.replynametypebox{
+    box-sizing: border-box;
+    height: 100%;
+    max-height: 150px;
+    min-width: 0;
+    width: 100%;
+    max-width: 150px;
+    min-width: 0;
+    border: 2px solid white;
+    border-radius: 20px;
+    color: white;
+    padding: 10px;
+    flex-shrink: 0;
+    font-size: 15px;
+}
+
+#Postbtn{
+    width: 8%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    margin-right: 5px;
+}
+
+#Postbtn button{
+    border-radius: 20px;
+    font-size: 15px;
+    cursor: pointer;
+    border: 2px solid black;
+    margin-left: 50px;
+}
+
+.labels input{
+    cursor: pointer;
+}
+
+.replyouter .infinite-scroll-component {
+    width: 100% !important;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 10px;
+}
+
+
+.feed-pagination-loader {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-sizing: border-box;
+    margin: 15px 0;
+    padding: 10px;
+}
+
+.replyouter .feed-pagination-loader {
+    width: 100%;
+    max-width: 100%;
+}
+
+.replyouter .feed-pagination-loader .commentdiv {
+    width: 100%;
+    max-width: 500px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    box-sizing: border-box;
+    margin: 0 auto;
+}
+
+.replylikes p{
+    color: white;
 }
