@@ -1,29 +1,28 @@
 import './feedcard.css'
 import sampleprofile from '../assets/sampleprofile.png'
-import samplepost from '../assets/samplepost.webp'
 import pin from '../assets/pin.png'
 import { AnimatePresence, easeInOut, easeOut, motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
 import { HeartIcon, ChatIcon, PushPinIcon, PaperPlaneTiltIcon, ImageSquareIcon } from '@phosphor-icons/react'
-import { Drawer } from 'vaul'
 import { toast } from 'sonner'
 import api from "../api"
 import DOMPurify from "dompurify";
 import InfiniteScroll from 'react-infinite-scroll-component'
 import { useRef } from 'react'
-import { createPortal } from 'react-dom'
-import Skeleton from 'react-loading-skeleton'
 import 'react-loading-skeleton/dist/skeleton.css'
 import { FeedCardSkeleton } from './feedcardskeleton'
 import { CommentSkeleton } from './feedcardskeleton'
+import { XIcon } from "@phosphor-icons/react";
 
-function Feedcard() {
+
+
+function Feedcard({ refreshFeed }) {
     const [pinned, setPinned] = useState([])
     const [commentpanel, setCommentPanel] = useState(null)
     const [comment, setComment] = useState("")
+    const [reply, setReply] = useState("")
     const [backnote, setbacknote] = useState([])
     const [comments, setComments] = useState({})
-    const [commentUse, setcommentUser] = useState(false)
     const [commentcount, setCommentCount] = useState({})
     const [page, setPage] = useState(1);
     const [hasMore, setHasMore] = useState(true);
@@ -36,17 +35,27 @@ function Feedcard() {
     const [feedError, setFeedError] = useState(false)
     const [commentsLoaded, setCommentLoaded] = useState({})
     const [commentsError, setCommentError] = useState({})
-    const [imageLoaded, setImageLoaded] = useState({})
-    const [imageFailed, setImageFailed] = useState({})
-    const [replies, setReplies] = useState(false)
-
+    const [disscussion, setDiscussion] = useState(false)
+    const [nameType, setnameType] = useState(false)
+    const [selectedName, setSelectedname] = useState("anonymous")
+    const [discussionComment, setDiscussionComment] = useState(null);
+    const [discussionselectpanel, setDisscussionSlectPanel] = useState(false)
+    const replylloadingref = useRef(false)
+    const [replyLoading, setReplyLoading] = useState(false)
+    const [replies, Setreplies] = useState({})
+    const [repliesLoaded, setRepliesLoaded] = useState({})
+    const [replieserror, setRepliesError] = useState({})
+    const [repliesHasmore, setRepliesHasMore] = useState({})
+    const [repliespage, setRepliesPage] = useState({})
+    const username = sessionStorage.getItem('username')
 
     // POST method
     // comment on a specific post
     async function sendcomments(noteId) {
         try {
             const res = await api.post(`/api/interact/comment/${noteId}`, {
-                "comment": comment
+                "comment": comment,
+                "name_type": selectedName
             })
             const data = res.data
             console.log("status :", data.status);
@@ -62,10 +71,30 @@ function Feedcard() {
         }
     }
 
+    //reply routes
+    //post reply
+    async function postreply(note_id, comment_id) {
+        try {
+            const res = await api.post(`/comment/${note_id}/${comment_id}/replies`, {
+                "reply": reply,
+                "name_type": selectedName
+            })
+
+            const data = res.data
+            setReply("")
+            toast.success(data.message)
+        } catch (error) {
+            const message = error.response?.data?.message || "failed to reply try again"
+            toast.error(message)
+            console.error(message);
+        }
+
+    }
+
     // GET methods
     // get notes
     async function recieve_notes(pageNumber = 1) {
-        if (loading) return;
+        if (loadingRef.current) return;
         loadingRef.current = true;
         setLoading(true)
 
@@ -155,8 +184,47 @@ function Feedcard() {
         }
     }
 
+    async function getreplies(note_id, comment_id, pageNumber = 1) {
+        if (replylloadingref.current) return;
+        replylloadingref.current = true;
+        setReplyLoading(true)
 
+        try {
+            await new Promise(resolve => setTimeout(resolve, 3000));
+            const res = await api.get(`/comment/${note_id}/${comment_id}/replies?page=${pageNumber}&limit=10`)
+            const data = res.data
+            console.log("COMMENTS:", data)
+            console.log("COMMENTS RESPONSE:", data)
+            console.log("COMMENTS ARRAY:", data.replies)
+            console.log("TYPE:", Array.isArray(data.replies))
 
+            Setreplies(prev => ({
+                ...prev,
+                [comment_id]: pageNumber === 1 ? data.replies : [...(prev[comment_id] || []), ...data.replies]
+            }))
+
+            setRepliesLoaded(prev => ({ ...prev, [comment_id]: true }))
+
+            setRepliesPage(prev => ({ ...prev, [comment_id]: data.page }))
+
+            setRepliesHasMore(prev => ({ ...prev, [comment_id]: data.has_next }))
+
+            setRepliesError(prev => ({ ...prev, [comment_id]: null }))
+
+        } catch (error) {
+            setRepliesError(prev => ({
+                ...prev, [comment_id]: "Unable to load replies"
+            }))
+
+            const message = error.response?.data?.message || "Unable to Load Comments"
+            toast.error(message)
+            console.error(message)
+        }
+        finally {
+            replylloadingref.current = false
+            setReplyLoading(false)
+        }
+    }
     useEffect(() => {
         async function recievepins() {
             try {
@@ -171,9 +239,23 @@ function Feedcard() {
             }
         }
         recieve_notes(1)
-        recievepins()
+        recievepins();
     }, [])
 
+
+
+    useEffect(() => {
+        setbacknote([]);
+        setPage(1);
+        setHasMore(true);
+        recieve_notes(1);
+    }, [refreshFeed]);
+
+    useEffect(() => {
+        if (disscussion && discussionComment.id) {
+            getreplies(commentpanel, discussionComment.id, 1)
+        }
+    }, [disscussion, discussionComment?.id, commentpanel])
     async function getCommentCount(noteId) {
         try {
             const res = await api.get(
@@ -277,37 +359,31 @@ function Feedcard() {
         await getcomments(noteId, 1);
     }
 
-    async function sendcomment() {
-        sendcomments(commentpanel)
+    const EmptyCommentHandler = () => {
+        if (comment && comment.trim().length > 0) {
+            setnameType(true)
+        } else {
+            toast.error("Comment can't be empty")
+        }
     }
 
-    useEffect(() => {
-        const checkWidth = () => {
-            const feed = document.querySelector('.Feed');
-            const card = document.querySelector('.Feedcardext');
-            const content = document.querySelector('.postinside');
+    const EmptyReplyHandler = () => {
+        if (reply && reply.trim().length > 0) {
+            setDisscussionSlectPanel(true)
+            console.log("panel opened");
+        } else {
+            toast.error("reply can't be empty")
+        }
+    }
 
-            console.table({
-                feed: feed?.getBoundingClientRect().width,
-                card: card?.getBoundingClientRect().width,
-                content: content?.getBoundingClientRect().width
-            });
+    const closecomments = () => {
+        setCommentPanel(false)
+    }
 
-            console.table(
-                [...document.querySelectorAll('.Feedcardext')].map(card => ({
-                    id: card.dataset.noteId,
-                    width: card.getBoundingClientRect().width,
-                    scrollWidth: card.scrollWidth,
-                    clientWidth: card.clientWidth
-                }))
-            );
-        };
 
-        checkWidth();
-    }, [backnote]);
+
     return (
         <>
-
             {
                 backnote.length === 0 && loading ? (
                     Array.from({ length: 3 }).map((_, index) => (
@@ -347,8 +423,8 @@ function Feedcard() {
                                         <div className="postcontent" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(note.note || "") }}>
                                         </div>
                                         <div>
-                                            {note.Post && (
-                                                <img src={note.post} alt="post" id='postimage' />
+                                            {note.postimage && (
+                                                <img src={`http://127.0.0.1:8000${note.postimage}`} alt="post" id='postimage' />
                                             )}
                                         </div>
                                         <div className="likesdiv">
@@ -375,13 +451,13 @@ function Feedcard() {
                 )
             }
 
-
             {commentpanel && (
                 <div className='commentsouter'>
                     <div className="dialog">
                         <h2>Reflects</h2>
+                        <XIcon id='commentclose' onClick={closecomments} ></XIcon>
                     </div>
-                    <motion.div className='commentspanel' initial={{ x: -3, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -5, opacity: 0, transition: { duration: 1, ease: easeOut } }} transition={{ duration: 1, ease: easeInOut }} whileHover={{ y: -5, scale: 1 }}>
+                    <motion.div className='commentspanel' initial={{ x: -3, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -5, opacity: 0, transition: { duration: 1, ease: easeOut } }} transition={{ duration: 1, ease: easeInOut }}>
                         {commentLoading && !commentsLoaded[commentpanel] && commentLoading ? ((
                             Array.from({ length: 4 }).map((_, index) => (
                                 <CommentSkeleton key={index}></CommentSkeleton>
@@ -413,13 +489,14 @@ function Feedcard() {
                                     </div>
                                 }>
                                 {(comments?.[commentpanel] ?? []).length === 0 ? (
-                                    <motion.div className='commentdiv'>
-                                        <p>No Comments yet</p>
+                                    <motion.div className='commentno'>
+                                        <h3>No Comments yet</h3>
+                                        <p>Be the first to share your thoughts.</p>
                                     </motion.div>
                                 ) : (
                                     (comments[commentpanel] || []).map((comment) => (
                                         <motion.div className='commentdiv' key={comment.id} whileHover={{ y: -2 }}>
-                                            <img src={sampleprofile} id='Commentsprofile' />
+                                            <img src={`http://127.0.0.1:8000${comment.profilepicture}`} id='Commentsprofile' />
                                             <div className='commentbox'>
                                                 <div id='commentuser'>
                                                     <h3>{comment.username}</h3>
@@ -427,50 +504,198 @@ function Feedcard() {
                                                 <p>{comment.comment}</p>
                                             </div>
                                             <motion.div className='commentlike'>
-                                                <HeartIcon size={30} color={comment.is_liked ? "#2bc1fb" : "#555"} weight={comment.is_liked ? "fill" : "regular"} onClick={() => togglecommentlike(commentpanel, comment.id, comment.is_liked)} whileTap={{ y: 3, scale: 1 }} ></HeartIcon>
-                                                <p>{comment.likes}</p>
-                                                <ChatIcon size={30} onClick={() => setReplies(e => !e)} ></ChatIcon>
-                                                <p>0</p>
-                                            </motion.div>
-                                            {
-                                                replies && (
-                                                    <div className='repliesbox'>
-                                                        <h4>Disscussions</h4>
-                                                        <div className='disscussionbox'>
-                                                            <div className='disscussusername'>
-                                                                <p>Username</p>
-                                                            </div>
-                                                            <div className='disscusscontent'>
-                                                                <p>this is reply to use comment</p>
-                                                            </div>
+                                                <motion.div whileTap={{ y: 3, scale: 1 }}>
+                                                    <HeartIcon size={30} color={comment.is_liked ? "#2bc1fb" : "#555"} weight={comment.is_liked ? "fill" : "regular"} onClick={() => togglecommentlike(commentpanel, comment.id, comment.is_liked)}  ></HeartIcon>
+                                                </motion.div>
+                                                <h4>{comment.likes}</h4>
+                                                <motion.div onClick={() => {
+                                                    setDiscussionComment(comment)
+                                                    setDiscussion(true)
+                                                }}>
+                                                    <ChatIcon size={30}></ChatIcon>
+                                                </motion.div>
 
-                                                        </div>
-                                                        <div className='disscusslikes'>
-                                                            <HeartIcon size={25}></HeartIcon>
-                                                            <p>0</p>
-                                                            <ChatIcon size={25}></ChatIcon>
-                                                            <p>0</p>
-                                                        </div>
-                                                    </div>
-                                                    
-                                                )
-                                            }
+                                                <h4>0</h4>
+                                            </motion.div>
                                         </motion.div>
                                     )))}
-
                             </InfiniteScroll>
-
-
                         )
                         }
+                        {
+                            nameType && (
+                                <div className="nameselector">
+                                    <div className='closediv'>
+                                        <XIcon id='closename' size={20} onClick={() => { setnameType(false) }}></XIcon>
+                                    </div>
+
+                                    <div className='nametypebox'>
+                                        <h4>Choose Identity</h4>
+                                        <div className='labels'>
+                                            <label>
+                                                <input type="radio"
+                                                    name='identity'
+                                                    value="ghostname"
+                                                    checked={selectedName === "ghostname"}
+                                                    onChange={(e) => setSelectedname(e.target.value)}
+                                                />
+                                                Ghost
+                                            </label>
+                                            <label>
+                                                <input type="radio"
+                                                    name='identity'
+                                                    value="username"
+                                                    checked={selectedName === "username"}
+                                                    onChange={(e) => setSelectedname(e.target.value)}
+                                                />
+                                                {username}
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div id='Postbtn'>
+                                        <button onClick={() => sendcomments(commentpanel)}>Post</button>
+                                    </div>
+                                </div>
+                            )
+                        }
                     </motion.div>
+                    {
+                        disscussion && (
+                            <div className='overlay'>
+                                <div className='overlay-content'>
+                                    <div className="discussionbox">
+                                        <div className='replyouter'>
+                                            <div id='replyheader'>
+                                                <h2>Disscussion</h2>
+                                                <XIcon id='closedisscussion' size={35} onClick={() => setDiscussion(false)}></XIcon>
+                                            </div>
+                                            {
+                                                !repliesLoaded[discussionComment?.id] && replyLoading ? (
+
+                                                    <CommentSkeleton />
+
+                                                ) : replieserror[discussionComment?.id] ? (
+
+                                                    <div className="reply-error">
+                                                        <p>{replieserror[discussionComment.id]}</p>
+
+                                                        <button
+                                                            onClick={() =>
+                                                                getreplies(commentpanel, discussionComment.id, 1)
+                                                            }
+                                                        >
+                                                            Try Again
+                                                        </button>
+                                                    </div>
+
+                                                ) : (
+                                                    <InfiniteScroll
+                                                        dataLength={(replies[discussionComment?.id] || []).length}
+                                                        next={() => {
+                                                            if (
+                                                                !replyLoading &&
+                                                                repliesHasmore[discussionComment.id]
+                                                            ) {
+                                                                getreplies(
+                                                                    commentpanel,
+                                                                    discussionComment.id,
+                                                                    (repliespage[discussionComment.id] || 1) + 1
+                                                                );
+                                                            }
+                                                        }}
+
+
+                                                        hasMore={repliesHasmore[discussionComment?.id] ?? false}
+                                                        loader={
+                                                            <div className="feed-pagination-loader">
+                                                                <CommentSkeleton />
+                                                            </div>
+                                                        }
+                                                        height="700px"
+                                                    >
+                                                        {(replies[discussionComment?.id] || []).length === 0 &&
+                                                            !replyLoading &&
+                                                            repliesLoaded[discussionComment?.id] ? (
+                                                            <div className="commentno">
+                                                                <h3>No replies yet</h3>
+                                                                <p>Be the first to share your thoughts.</p>
+                                                            </div>
+                                                        ) : (
+                                                            (replies[discussionComment?.id] || []).map((reply) => (
+                                                                <div className="replybox" key={reply.id}>
+                                                                    <img src={sampleprofile} id="repliesprofile" />
+
+                                                                    <div className="replycontent">
+                                                                        <h3>{reply.posted_as}</h3>
+                                                                        <p>{reply.reply}</p>
+                                                                    </div>
+
+                                                                    <motion.div className="replylikes">
+                                                                        <HeartIcon size={30} />
+                                                                        <p>0</p>
+                                                                    </motion.div>
+                                                                </div>
+                                                            ))
+                                                        )}
+                                                    </InfiniteScroll>
+
+                                                )}
+
+                                            {
+                                                discussionselectpanel && (
+                                                    <div className="replynameselector">
+                                                        <div className='replyclosediv'>
+                                                            <XIcon id='replyclosename' size={20} onClick={() => { setDisscussionSlectPanel(false) }}></XIcon>
+                                                        </div>
+                                                        <div className='replynametypebox'>
+                                                            <h4>Choose Identity</h4>
+                                                            <div className='labels'>
+                                                                <label>
+                                                                    <input type="radio"
+                                                                        name='identity'
+                                                                        value="ghostname"
+                                                                        checked={selectedName === "ghostname"}
+                                                                        onChange={(e) => setSelectedname(e.target.value)}
+                                                                    />
+                                                                    Ghost
+                                                                </label>
+                                                                <label>
+                                                                    <input type="radio"
+                                                                        name='identity'
+                                                                        value="username"
+                                                                        checked={selectedName === "username"}
+                                                                        onChange={(e) => setSelectedname(e.target.value)}
+                                                                    />
+                                                                    {username}
+                                                                </label>
+                                                            </div>
+                                                        </div>
+                                                        <div id='Postbtn'>
+                                                            <button onClick={() => postreply(commentpanel, discussionComment.id)}>Post</button>
+                                                        </div>
+
+                                                    </div>
+                                                )
+                                            }
+                                        </div>
+                                        <div className="sendreply">
+                                            <input type="text" placeholder='Reply' maxLength={1200} value={reply} onChange={(e) => setReply(e.target.value)} />
+                                            <motion.div id='replyfly' whileTap={{ x: 10, y: -10, opacity: 0 }} onClick={EmptyReplyHandler}><PaperPlaneTiltIcon size={35} id='sendcommenticon' color='white' ></PaperPlaneTiltIcon></motion.div>
+                                            <ImageSquareIcon size={35} id='replypicture' color='white'></ImageSquareIcon>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        )
+                    }
                     <motion.div initial={{ x: -3, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -5, opacity: 0, transition: { ease: easeOut } }} transition={{ duration: 1, ease: easeInOut }} id='commentinput'>
                         <input type="text" placeholder='Reflect' value={comment} onChange={(e) => setComment(e.target.value)} />
-                        <motion.div whileTap={{ x: 10, y: -10, opacity: 0 }} onClick={() => sendcomments(commentpanel)}><PaperPlaneTiltIcon size={25} id='sendcommenticon' ></PaperPlaneTiltIcon></motion.div>
+                        <motion.div whileTap={{ x: 10, y: -10, opacity: 0 }} onClick={EmptyCommentHandler}><PaperPlaneTiltIcon size={25} id='sendcommenticon' ></PaperPlaneTiltIcon></motion.div>
                         <ImageSquareIcon size={25} id='sendcommenticon'></ImageSquareIcon>
                     </motion.div>
-                </div>
-            )}
+                </div >
+            )
+            }
         </>
     )
 }

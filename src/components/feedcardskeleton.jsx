@@ -27,12 +27,11 @@ export function FeedCardSkeleton(){
 
 export function CommentSkeleton() {
     return(
-        <div className="commentdiv">
+        <div className="commentdiv skeleton-card">
             <div className="commentbox">
                 <Skeleton width={100} height={18}/>
                 <Skeleton height={2}/>
             </div>
-
             <Skeleton width={35} height={25}/>
         </div>
     )
