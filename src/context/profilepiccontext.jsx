@@ -1,9 +1,9 @@
-import { Children, createContext, useContext, useEffect } from "react";
+import { Children, createContext, useContext, useEffect,useState } from "react";
 import api from "../api";
 
 const ProfileContext = createContext()
 
-export const ProfileProvider = ({ Children }) => {
+export const ProfileProvider = ({ children }) => {
 
     const [profile, setProfile] = useState(false)
 
@@ -29,7 +29,7 @@ export const ProfileProvider = ({ Children }) => {
 
     return(
         <ProfileContext.Provider value={{setProfile,profile}}>
-            {Children}
+            {children}
         </ProfileContext.Provider>
     )
 }
