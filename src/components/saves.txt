@@ -24,3 +24,28 @@ postreply(commentpanel,disscussion.id)
         };
         checkWidth();
     }, [backnote]);
+
+
+ async function uploadprofile(params) {
+
+        if(!image){
+            toast.error("select a profile image")
+            return
+        }
+
+        const formdata = new FormData()
+        formdata.append("image",image)
+
+        try {
+            setLoading(true);
+            const res = await api.post('/api/profile/image/upload',
+                formdata
+            )
+            toast.success(res.data.message)
+        } catch (error) {
+            toast.error(error.response?.data?.error || error.message)
+        }finally{
+            setLoading(false)
+        }
+        
+    }
