@@ -74,7 +74,7 @@ function Feednavbar() {
                     }}
                     src={logo} alt="logo" id='paperplane' />
                 <h2>Jot</h2>
-                <Link to="/profile">
+                <Link to="/profileentry">
                     <img src={profileimage} alt="profilepicture" id='profile' />
                 </Link>
             </div>
