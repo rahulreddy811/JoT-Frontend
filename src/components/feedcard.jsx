@@ -2,7 +2,7 @@ import './feedcard.css'
 import sampleprofile from '../assets/sampleprofile.png'
 import pin from '../assets/pin.png'
 import { AnimatePresence, easeInOut, easeOut, motion } from 'framer-motion'
-import { useEffect, useState } from 'react'
+import { useEffect, useState ,useContext} from 'react'
 import { HeartIcon, ChatIcon, PushPinIcon, PaperPlaneTiltIcon, ImageSquareIcon } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import api from "../api"
@@ -13,7 +13,7 @@ import 'react-loading-skeleton/dist/skeleton.css'
 import { FeedCardSkeleton } from './feedcardskeleton'
 import { CommentSkeleton } from './feedcardskeleton'
 import { XIcon } from "@phosphor-icons/react";
-
+import { ThemeContext } from '../context/themeprovider'
 
 
 function Feedcard({ refreshFeed }) {
@@ -48,6 +48,7 @@ function Feedcard({ refreshFeed }) {
     const [repliesHasmore, setRepliesHasMore] = useState({})
     const [repliespage, setRepliesPage] = useState({})
     const username = sessionStorage.getItem('username')
+    const { theme } = useContext(ThemeContext)
 
     // POST method
     // comment on a specific post
@@ -380,7 +381,12 @@ function Feedcard({ refreshFeed }) {
         setCommentPanel(false)
     }
 
-
+    window.addEventListener("resize", () => {
+    console.log(
+        "Width:", window.innerWidth,
+        "Height:", window.innerHeight
+    );
+});
 
     return (
         <>
@@ -404,7 +410,7 @@ function Feedcard({ refreshFeed }) {
                         dataLength={backnote.length}
                         next={() => recieve_notes(page + 1)}
                         hasMore={hasMore}
-
+                        
                         loader={
                             <div className="feed-pagination-loader">
                                 <FeedCardSkeleton />
@@ -452,7 +458,7 @@ function Feedcard({ refreshFeed }) {
             }
 
             {commentpanel && (
-                <div className='commentsouter'>
+                <div className={`commentsouter ${theme}`}>
                     <div className="dialog">
                         <h2>Reflects</h2>
                         <XIcon id='commentclose' onClick={closecomments} ></XIcon>
@@ -679,7 +685,7 @@ function Feedcard({ refreshFeed }) {
                                             }
                                         </div>
                                         <div className="sendreply">
-                                            <input type="text" placeholder='Reply' maxLength={1200} value={reply} onChange={(e) => setReply(e.target.value)} />
+                                            <input type="text" id="replyinput" placeholder='Reply' maxLength={1200} value={reply} onChange={(e) => setReply(e.target.value)} />
                                             <motion.div id='replyfly' whileTap={{ x: 10, y: -10, opacity: 0 }} onClick={EmptyReplyHandler}><PaperPlaneTiltIcon size={35} id='sendcommenticon' color='white' ></PaperPlaneTiltIcon></motion.div>
                                             <ImageSquareIcon size={35} id='replypicture' color='white'></ImageSquareIcon>
                                         </div>

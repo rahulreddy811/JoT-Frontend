@@ -4,16 +4,13 @@
     height: 100vh;
     height: 100dvh;
     min-height: 0;
-
     margin: 0;
     padding: 0;
     color: white;
     box-sizing: border-box;
-
     display: flex;
     flex-direction: column;
     overflow: hidden;
-
     transition:
         background 2s ease,
         color 2s ease;
@@ -311,7 +308,6 @@ body.overlay-open {
         height: 100vh;
         height: 100dvh;
         min-height: 0;
-        border: 2px solid purple !important;
         margin: 0;
         padding: 0;
         color: white;
@@ -324,6 +320,10 @@ body.overlay-open {
         transition:
             background 2s ease,
             color 2s ease;
+    }
+
+    .infinite-scroll-component{
+        overflow: hidden;
     }
 
     .Postbox{
@@ -349,7 +349,6 @@ body.overlay-open {
         height: 100vh;
         height: 100dvh;
         min-height: 0;
-        border: 2px solid orange;
         margin: 0;
         padding: 0;
         color: white;
@@ -363,6 +362,26 @@ body.overlay-open {
             background 2s ease,
             color 2s ease;
     }
+
+    .infinite-scroll-component {
+    overflow-x: hidden !important;
+    box-sizing: border-box;
+}
+
+     .Postbox{
+        width: 90%;
+        height: 550px;
+        min-height: 0px;
+    }
+
+    .write{
+        height: 50px;
+    }
+
+    .imagepost{
+        height: 100%px;
+        max-height: 380px;
+    }
 }
 
 @media (min-width: 320px) and (max-width: 360px) {
@@ -372,12 +391,10 @@ body.overlay-open {
         height: 100vh;
         height: 100dvh;
         min-height: 0;
-        border: 2px solid greenyellow;
         margin: 0;
         padding: 0;
         color: white;
         box-sizing: border-box;
-
         display: flex;
         flex-direction: column;
         overflow: hidden;
@@ -395,12 +412,10 @@ body.overlay-open {
         height: 100vh;
         height: 100dvh;
         min-height: 0;
-        border: 2px solid red;
         margin: 0;
         padding: 0;
         color: white;
         box-sizing: border-box;
-
         display: flex;
         flex-direction: column;
         overflow: hidden;
@@ -408,5 +423,20 @@ body.overlay-open {
         transition:
             background 2s ease,
             color 2s ease;
+    }
+
+     .Postbox{
+        width: 90%;
+        height: 550px;
+        min-height: 0px;
+    }
+
+    .write{
+        height: 600px;
+    }
+
+    .imagepost{
+        height: 100%px;
+        max-height: 380px;
     }
 }

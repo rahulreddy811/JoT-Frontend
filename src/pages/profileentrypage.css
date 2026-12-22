@@ -1,0 +1,75 @@
+.profileentry {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition:
+        background 2s ease,
+        color 2s ease;
+}
+
+.profilepicturediv{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+#profilepicture{
+    border: 2px solid black;
+    width: 150px;
+    height: 150px;
+    border-radius: 100px;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+.profilepicturediv h3{
+   font-size: 25px;
+   user-select: none;
+}
+
+#profilebtn{
+    height: 30px;
+    width: 100px;
+    background: white;
+    border: 2px solid black;
+    border-radius: 20px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.profileentry.morning {
+    background: linear-gradient(135deg,
+            #dce bfa,
+            #a9c9e8);
+    color: #172538;
+}
+
+.profileentry.afternoon {
+    background: linear-gradient(135deg,
+            #eaf0f7,
+            #d5e0ee);
+    color: #172538;
+}
+
+.profileentry.evening {
+    background: linear-gradient(135deg,
+            #363450,
+            #202b42);
+    color: #ffffff;
+}
+
+.profileentry.night {
+    background: linear-gradient(135deg,
+            #11131d,
+            #080a10);
+    color: #ffffff;
+}
