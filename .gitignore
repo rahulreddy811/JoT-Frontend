@@ -34,4 +34,4 @@ Thumbs.db
 *.swo
 *.tmp
 
-components/**/*.txt
+components/**/saves.txt
